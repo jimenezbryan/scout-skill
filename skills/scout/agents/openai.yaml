@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scout"
+  short_description: "Find workflow gaps and rank fixes with source evidence"
+  default_prompt: "Use $scout to review this repository for daily workflow problems and rank the most valuable fixes."

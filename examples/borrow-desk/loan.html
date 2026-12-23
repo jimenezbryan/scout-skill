@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<title>Loan desk</title>
+<section id="loans" hidden><h1>Loan history</h1><p>No loans yet.</p></section>
+<form method="post" action="/loans">
+  <label>Member number <input name="member" required></label>
+  <label>Book barcode <input name="book" required></label>
+  <button type="submit">Record loan</button>
+</form>
+<script>
+const historyMember = new URLSearchParams(location.search).get("history")
+if (historyMember) {
+  document.querySelector("form").hidden = true
+  document.querySelector("#loans").hidden = false
+}
+</script>
+</html>

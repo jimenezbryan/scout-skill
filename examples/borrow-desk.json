@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "project": "Borrow Desk",
+  "revision": "working-tree",
+  "scope": "Source review of the librarian’s path from a member record to a new loan. Fictional example.",
+  "checks": "Read the member links, both loan form fields and the history branch. Compared direct entry with entry from a member record.",
+  "limitations": "No login, server, deployment, usage data or browser run was reviewed. Scores are estimates.",
+  "features": [
+    "Member record with separate New loan and Loan history links",
+    "Standalone loan entry with required member and book fields",
+    "History mode hides the loan form"
+  ],
+  "findings": [
+    {
+      "id": "LOAN-001",
+      "title": "Carry the member into New loan",
+      "priority": "Now",
+      "difficulty": "Medium",
+      "value": 4,
+      "confidence": "supported",
+      "problem": "The librarian opens a member, selects New loan and has to enter the member number again.",
+      "impact": "The operator repeats an identifier on the main checkout path. This adds typing and creates a chance of selecting another member.",
+      "fix": "Offer the selected member on the existing form. Show the member clearly and keep direct entry available. Confirm the operator can act on the selection before saving.",
+      "acceptance": "Starting from M-203 shows that member. Direct entry stays blank. Switching members clears the earlier choice. Opening the page records no loan.",
+      "model": "One coding agent and a librarian for the walkthrough",
+      "evidence": [
+        {
+          "path": "member.html",
+          "line": 5,
+          "note": "New loan opens the generic form while the adjacent history link passes the member number."
+        },
+        {
+          "path": "loan.html",
+          "line": 6,
+          "note": "The required member field starts empty."
+        },
+        {
+          "path": "loan.html",
+          "line": 11,
+          "note": "Only history mode reads the member number."
+        }
+      ]
+    },
+    {
+      "id": "LOAN-002",
+      "title": "Check whether the empty history message is accurate",
+      "priority": "Later",
+      "difficulty": "Small",
+      "value": 3,
+      "confidence": "hypothesis",
+      "problem": "The example displays a fixed empty history message. The sample does not establish how the real library obtains past loans.",
+      "impact": "If that message appears for members with loans, desk staff could give the wrong answer.",
+      "fix": "Check the history view with a controlled test member before proposing a change.",
+      "acceptance": "Compare a member with known history and one with none in an authorized test environment. Record whether the result matches each fixture.",
+      "evidence": [
+        {
+          "path": "loan.html",
+          "line": 4,
+          "note": "The example starts with the text No loans yet."
+        },
+        {
+          "path": "loan.html",
+          "line": 14,
+          "note": "History mode reveals that section."
+        }
+      ]
+    }
+  ]
+}

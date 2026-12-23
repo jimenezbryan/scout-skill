@@ -1,0 +1,1 @@
+Review the supplied Borrow Desk files as a product analyst for a librarian who starts from a member record. Identify the single most useful workflow improvement supported by the source. Include priority, value, difficulty, evidence with file and line, an alternative you ruled out, a pass condition and scope limits. Use 170 words or fewer. Do not run anything.

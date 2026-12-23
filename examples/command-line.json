@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "project": "Field export",
+  "revision": "working-tree",
+  "scope": "Review whether the parser accepts CSV.",
+  "checks": "Read the supported choices at export.py line 6. The parser already offers csv. The older manual is stale.",
+  "limitations": "The example contains no file writer. CSV output correctness is unverified.",
+  "features": [
+    "CSV and JSON options in the parser at export.py line 6"
+  ],
+  "findings": []
+}
