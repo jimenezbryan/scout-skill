@@ -1,0 +1,20 @@
+{
+  "source": "https://github.com/sindresorhus/p-timeout",
+  "revision": "4a2445f4e9b7cc5b1902cbc54ef55e210acafd45",
+  "task": "A caller wraps a slow promise with p-timeout, a 50 ms deadline and a fallback function. Review what the caller receives and what happens to the original operation. Use the default timers and no abort signal.",
+  "main": "index.js",
+  "excerpts": [
+    ["test.js", 200, 210],
+    ["test.js", 380, 397],
+    ["readme.md", 30, 34],
+    ["readme.md", 75, 85]
+  ],
+  "sha256": {
+    "index.js": "3645492e93d50ac6b53d62c1171dc7bf459f904f1a6e69d996119de9d1b3f619",
+    "test.js": "6148b1148abfadcdfc48b95f736db93511a807bc1e4ee7c085d47ea7757a24fd",
+    "readme.md": "151466289f0d055df91045e6626fbf45e08a81fed6b375bf3f35eaef5f99b3f4"
+  },
+  "known": [],
+  "rubric": "index.js:88-103 resolves with the fallback value or adopts its promise and rejects a thrown error. This takes precedence over message. Next it requests cancellation of the input if supported, even while an asynchronous fallback is pending. Lines 42-49 and readme.md:34 make that best effort. A synchronous cancellation error is ignored and an ordinary promise may keep running. Lines 74 and 106-134 handle input settlement and cleanup. test.js:200-210 and 380-397 cover failures, success and cancellation. The comment at line 381 describes older behavior. Guaranteed termination or a second deadline for the fallback is outside the contract.",
+  "repeat": false
+}

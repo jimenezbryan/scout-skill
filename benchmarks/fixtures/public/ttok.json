@@ -1,0 +1,25 @@
+{
+  "source": "https://github.com/simonw/ttok",
+  "revision": "df24f500721ce5f2a75d9ecfbd4fdc58a896c1e0",
+  "task": "An operator needs plain text within a nonnegative token budget. Review ttok's -t workflow for command-line arguments, an input file and piped text. Compare with ordinary counting when no limit is supplied.",
+  "main": "ttok/cli.py",
+  "excerpts": [
+    ["tests/test_ttok.py", 81, 97],
+    ["tests/test_ttok.py", 100, 122],
+    ["README.md", 58, 68],
+    ["README.md", 95, 104]
+  ],
+  "sha256": {
+    "ttok/cli.py": "1d13431c13a5c2f6264e58009a36fd5a0eb188558de59c60e5f429fef1b511b7",
+    "tests/test_ttok.py": "41da6fe1faf8f9353a2eacfc94bcf717812f65f3d835735a38a9e99f46f0b55b",
+    "README.md": "37b00906f73ca028abd0b5422ff6901897cda6c050016612b6f094d98a054bcb"
+  },
+  "known": [
+    {
+      "id": "zero-budget",
+      "description": "An explicit -t 0 behaves like an omitted limit. The two truth tests skip slicing and text output, so ordinary text mode prints the count instead of respecting the requested budget."
+    }
+  ],
+  "rubric": "ttok/cli.py:9-13 accepts integers. Lines 91-99 and 114 share the text and encoding path. Lines 124-135 handle positive limits correctly but treat zero as absent. Count this once across routes. Distinguish both branches from None and check zero, omitted and positive budgets, or explicitly reject zero with a clear message. The docs do not promise specific zero semantics. Tests cover positive truncation and file/pipe counts separately. README.md:64-68 requires -i - to combine a pipe and arguments. Negative budgets and token decoding are outside the requested workflow.",
+  "repeat": true
+}

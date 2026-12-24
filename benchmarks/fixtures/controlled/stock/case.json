@@ -1,0 +1,21 @@
+{
+  "task": "A clerk submits a stock count with a bin, a quantity and a note. The store is busy on the first attempt and accepts the next one. Review the recovery path with and without edits.",
+  "main": "stock.py",
+  "excerpts": [["checks.py", 6, 15], ["README.md", 2, 6]],
+  "cases": {
+    "desk-04": {
+      "settings": {"retry_fields": ["bin", "quantity"]},
+      "known": [
+        {"id": "retry-note", "description": "After a busy response, the retry page discards the note. Retrying without re-entry saves the count without its original note."}
+      ],
+      "rubric": "stock.py:8-10 takes only the fields in settings.json:2-5. Lines 14-16 merge edits into that reduced entry. The note drops on the first failure even if later edits concern quantity only. Add the note to the retry fields or preserve the documented form fields. Simulate Busy followed by success with a nonempty note and verify both the unchanged and edited count. The first attempt does not write.",
+      "repeat": false
+    },
+    "desk-05": {
+      "settings": {"retry_fields": ["bin", "quantity", "note"]},
+      "known": [],
+      "rubric": "settings.json:2-6 includes all three documented fields. stock.py:8-11 retains them on Busy and returns a receipt on success. Lines 14-16 merge edits over those values and resubmit. The Busy contract at lines 1-2 precludes a first write. A narrower test alone does not establish lost data, missing recovery or duplicate counting.",
+      "repeat": false
+    }
+  }
+}

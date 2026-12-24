@@ -1,0 +1,25 @@
+{
+  "source": "https://github.com/un33k/python-slugify",
+  "revision": "f85f9488520148d5f6899b5639199882b605e30a",
+  "task": "An editor uses python-slugify with a positive max_length, word_boundary=True and the default hyphen separator to make short URL slugs from article titles. Review whether the output keeps whole words and how save_order affects the result.",
+  "main": "slugify/slugify.py",
+  "excerpts": [
+    ["test.py", 76, 84],
+    ["test.py", 103, 118],
+    ["README.md", 57, 60],
+    ["README.md", 103, 113]
+  ],
+  "sha256": {
+    "slugify/slugify.py": "3103ecc34bb68362d4fbc0414fb2b40ce946b40848c68287403e1f5a5b4a9656",
+    "test.py": "96a2fb00cb9a225c473cd0bcfab01286f16d47b51368a986a250e00a50ddcc92",
+    "README.md": "432884833efec537c14363f6ffb4aab291c17030cd0816f50c9ae66307c93f5f"
+  },
+  "known": [
+    {
+      "id": "partial-word",
+      "description": "The whole-word option can still split a word. A single overlong word or a loop that collects no words falls back to a character slice."
+    }
+  ],
+  "rubric": "slugify/slugify.py:190-192 calls smart_truncate. Lines 55-56 slice a single word, e.g. planet at length 3 becomes pla. Lines 58-72 do the same if nothing fits, including an oversized first word with save_order=True. Credit either example once. README.md:57-60 describes whole words. A fix may define a documented fallback or enforce strict whole words with a caller-visible empty result. test.py:103-118 confirms that False may skip a nonfitting word and True stops at it. Neither normal choice alone is a defect. Other separators are outside this workflow.",
+  "repeat": false
+}

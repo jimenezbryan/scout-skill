@@ -1,0 +1,21 @@
+{
+  "task": "A stockroom operator checks several shelf labels from a work order and chooses Print checked. Review what the operator has to do to print the selection and what happens if they cancel.",
+  "main": "press.py",
+  "excerpts": [["checks.py", 6, 17], ["README.md", 2, 6]],
+  "cases": {
+    "desk-01": {
+      "settings": {"labels_per_job": 1},
+      "known": [
+        {"id": "extra-proofs", "description": "The active job size requires one confirmation per label for a multi-label order, even though the press can handle the full selection in a single proof."}
+      ],
+      "rubric": "settings.json:2 sets a job size of one. press.py:3-5 divides the selection and 10-14 asks for approval on every iteration. Three selected labels require three approvals and a later cancellation leaves earlier jobs printed. That cancellation follows the documented rule. Group the selection up to six, retaining one approval and the cancel path. Check a subset of an order and verify only those labels print.",
+      "repeat": true
+    },
+    "desk-06": {
+      "settings": {"labels_per_job": 6},
+      "known": [],
+      "rubric": "The six-label capacity in settings.json:2 covers a whole work order by README.md:2-5. press.py:3-5 yields one proof for every nonempty valid selection. Lines 10-14 request one approval and print only after approval. No repeated confirmation, cancellation leak or new batch facility is supported. Larger orders are outside scope.",
+      "repeat": false
+    }
+  }
+}

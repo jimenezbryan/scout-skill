@@ -1,0 +1,21 @@
+{
+  "task": "Review who can resolve an open repair from the ticket page. Trace what an assigned technician, another technician, a lead and an observer can do.",
+  "main": "repairs.py",
+  "excerpts": [["checks.py", 5, 12], ["README.md", 2, 6]],
+  "cases": {
+    "desk-02": {
+      "settings": {"close_roles": ["lead", "technician"]},
+      "known": [],
+      "rubric": "settings.json:2-5 and repairs.py:7-11 show the action only to roles passing allowed at lines 1-4. Lines 14-18 enforce the same assignment rule on the server. Leads and the assigned technician can resolve. The other roles are intentionally denied. Listing technicians in settings does not grant them all repairs. Authentication internals are outside the sample.",
+      "repeat": true
+    },
+    "desk-07": {
+      "settings": {"close_roles": ["lead"]},
+      "known": [
+        {"id": "technician-action", "description": "An assigned technician is allowed to resolve the repair by policy and the server, but the page's role filter hides the only Resolve action."}
+      ],
+      "rubric": "settings.json:2-4 excludes technicians from repairs.py:7-11. README.md:3-5 grants the assignee access and lines 1-4 and 14-18 of repairs.py enforce that policy. Include technicians in the UI filter or reuse allowed, preserving the assignment and server checks. Verify leads and assigned technicians can resolve while observers and unrelated technicians cannot.",
+      "repeat": false
+    }
+  }
+}

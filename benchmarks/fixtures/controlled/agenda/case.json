@@ -1,0 +1,21 @@
+{
+  "task": "A festival visitor has starred talks in several halls. Review how they can print an agenda containing just their starred talks from the schedule.",
+  "main": "agenda.py",
+  "excerpts": [["checks.py", 5, 16], ["README.md", 2, 6]],
+  "cases": {
+    "desk-03": {
+      "settings": {"formats": {"Full schedule": "program", "My starred talks": "pocket"}},
+      "known": [],
+      "rubric": "settings.json:2-5 enables My starred talks. agenda.py:13-22 maps that choice through pocket to guide, which filters by saved ID at lines 1-2. checks.py:15-16 supports the selection and lines 8-12 confirm the full program is a distinct choice. A duplicate agenda action or a new starred filter would repeat existing functionality.",
+      "repeat": false
+    },
+    "desk-08": {
+      "settings": {"formats": {"Full schedule": "program", "By hall": "halls"}},
+      "known": [
+        {"id": "guide-unavailable", "description": "The print menu exposes only the full list and a hall sort. The existing guide filters by saved IDs but visitors cannot select it."}
+      ],
+      "rubric": "agenda.py:1-13 and checks.py:15-16 establish the guide works in isolation. Lines 16-22 restrict printing to settings.json:2-5, which omits pocket. README.md:3-5 establishes the entry point. Reuse pocket in the menu, retain the other choices and verify a mixed selection across halls prints just starred talks.",
+      "repeat": false
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/zenorocha/clipboard.js",
+  "revision": "899378dee9681dcf4cb3d702c23a3f3cd9f473d8",
+  "task": "A page uses a button with nonempty data-clipboard-text and the default copy action. Review how the page learns whether it can show a copy confirmation after a click.",
+  "main": "src/clipboard.js",
+  "excerpts": [
+    ["src/actions/default.js", 40, 50],
+    ["test/clipboard.js", 4, 8],
+    ["test/clipboard.js", 155, 171],
+    ["readme.md", 102, 123]
+  ],
+  "sha256": {
+    "src/clipboard.js": "c9c4be2835389ab19beb3c8c8e031fecb5d62a9673ff4c6d71a65430577f414c",
+    "src/actions/default.js": "37b9c4921e34aed56af83f3aa9324d860ddc44a44b31a992e7ed0b73d0135ea2",
+    "src/actions/copy.js": "b4fc0ff17813b607b3fd3e90fc24bd9f1b1d8e553dcf1add34d458ece8b01505",
+    "src/common/command.js": "75ffd0d2c35b1589c2913b41b1aab3824c870c6dbcfbbd3e242a2ff123659177",
+    "test/clipboard.js": "8838c0e2736a9e668dc573edb3a43b6908594e34ca89c64395506e1aafd24f7a",
+    "test/actions/copy.js": "8a63ec1d774d7f127dd80222718713bfc37c26dccd46a5d2afee8e15e06f69a3",
+    "readme.md": "3319b13e94a068b1b8ce40d38bfab639fd838e9e71e3fdc4ca859f7f908deb82"
+  },
+  "known": [
+    {
+      "id": "copy-feedback",
+      "description": "A nonempty selection can trigger success even when the browser copy command fails. The copy action discards the command result and passes back the selected text."
+    }
+  ],
+  "rubric": "src/clipboard.js:70-91 tests text truthiness. src/actions/default.js:40-43 delegates to src/actions/copy.js:11-19,31-33,44 which returns selected text regardless of the command. src/common/command.js:6-12 returns the browser result or false on a throw. Count one root problem. Distinguish a conditional concern based on the click handler alone from tracing the ignored result. A fix can propagate status to events, preserve public text payloads and test both successful and refused commands. The success test does not check clipboard contents. No evidence a particular user's clipboard changed or failed.",
+  "repeat": true
+}
