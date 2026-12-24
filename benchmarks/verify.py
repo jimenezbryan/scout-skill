@@ -83,7 +83,7 @@ def verify(folder):
     check(len(cells) == len(rows), "CSV row count differs")
     for row, cell in zip(rows, cells):
         for k, value in row.items():
-            if k == "missing":
+            if k in ("missing", "case_outcomes"):
                 check(json.loads(cell[k]) == value, "CSV missing-value reasons differ")
             else:
                 check(cell[k] == ("" if value is None else str(value)), "CSV mismatch in " + k)

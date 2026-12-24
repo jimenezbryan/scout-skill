@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from benchmarks import reports
 from benchmarks.verify import verify
-from benchmarks.__main__ import check_cases, execute
+from benchmarks.__main__ import batches, check_cases, execute
 from benchmarks.protocol import MODELS, host
 from benchmarks.session import Session, identity, is_pilot, tasks
 from benchmarks.summary import collect
@@ -179,3 +179,51 @@ class RunTests(unittest.TestCase):
         (self.session.jobs / "rules.json").write_text('{"rules":"changed"}')
         with self.assertRaises(ValueError):
             self.session.verify_rules(create=True)
+
+    def test_disputed_case_reveals_no_decision(self):
+        from benchmarks.summary import outcome
+        case = self.cases[0]
+        finding = {"known_id": "gap", "verdict": "verified"}
+        grade = {"status": "disputed", "claims": [finding]}
+        self.assertEqual("Disputed", outcome(case, grade, set()))
+        self.assertEqual("Unavailable", outcome(case, None, set()))
+        grade["status"] = "confirmed"
+        self.assertEqual("Found", outcome(case, grade, set()))
+        grade["claims"] = []
+        self.assertEqual("Missed", outcome(case, grade, set()))
+        self.assertEqual("Clear", outcome(self.cases[1], grade, set()))
+        self.assertEqual("Excluded", outcome(self.cases[1], grade, {"sample-1"}))
+
+    def test_change_of_grader_prevents_pair_comparison(self):
+        from benchmarks import runtime
+        with patch("benchmarks.runtime.versions", return_value={"Codex": "1.0.1"}):
+            runtime.freeze_hosts(self.session)
+        with patch("benchmarks.runtime.versions", return_value={"Codex": "1.0.2"}):
+            with self.assertRaisesRegex(ValueError, "CLI versions"):
+                runtime.freeze_hosts(self.session)
+        with redirect_stdout(StringIO()):
+            execute(self.session, self.jobs)
+        data = collect(self.session, self.cases)
+        data["rows"][0]["primary_grader"] = "other-judge"
+        with self.assertRaisesRegex(ValueError, "same grader"):
+            reports.publish(self.folder / "releases", data)
+
+    def test_isolated_invalid_grades_do_not_stop_a_long_run(self):
+        jobs = self.jobs[:24]
+        original = self.session.process
+        pending = {identity(job) for job in jobs[::4]}
+        def one_bad_response(job):
+            key = identity(job)
+            if key in pending:
+                pending.remove(key)
+                error = {"stage": "secondary", "kind": "invalid"}
+                from benchmarks.session import save
+                save(self.session.path(job), {"blocked": error, "errors": [error],
+                                              "review_calls": [], "grading_calls": []})
+                return "invalid"
+            return original(job)
+        with patch.object(self.session, "process", one_bad_response), patch("time.sleep"), \
+                redirect_stdout(StringIO()):
+            self.assertTrue(batches(self.session, jobs, wait=False))
+        self.assertFalse(pending)
+        self.assertTrue(all(self.session.read(j).get("grade") for j in jobs))

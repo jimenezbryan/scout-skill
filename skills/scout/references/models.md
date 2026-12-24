@@ -11,17 +11,13 @@ One capable coding agent can complete all modes. Model names below are optional 
 
 These assignments are hypotheses to test. No private project needs to leave an approved environment. The provider, host, enabled tools and model version affect results.
 
-## Comparable costs
+## Compare evidence and usage
 
-Snapshot on December 23, 2026. Follow the model links for the provider's source of truth. USD per million ordinary, uncached text tokens at standard API rates. The example uses 20,000 input tokens and 2,000 billed output tokens in a single call.
+The [Scout benchmark history](https://github.com/jimenezbryan/scout-skill/blob/main/benchmarks/results/history.md) compares focused tasks with and without Scout. The six candidates are GPT-6.3 Astra, GPT-6.2 Sol, GPT-6 Luna, Claude Opus 5.6, Claude Fable 5.2 and Claude Sonnet 5.6. Availability depends on your host and subscription.
 
-| Provider model and source | Context | Max output | Input / output per million | Example cost |
-| --- | ---: | ---: | ---: | ---: |
-| [GPT-6.2-Sol](https://developers.openai.com/api/docs/models/gpt-6.2-sol) | 1,050,000 | 128,000 | $2 / $10 | $0.06 |
-| [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview) | 1M | 128K | $4 / $20 | $0.12 |
-| [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) | 1M | 128K | $8 / $40 | $0.24 |
+Start with the same model on both sides. A positive gain means it scored higher with Scout on that set of tasks. Check which results were withheld, how often repeated answers agreed, and what kinds of mistakes remained. A short workflow test cannot predict the outcome of a full repository audit.
 
-Multiply each token count by its corresponding rate and divide the sum by one million. The example excludes tools, repeated turns, cache pricing and premium tiers. Long requests can change rates. In particular, check Sol's long-context threshold before sending large inputs. Subscription limits and seat costs depend on the account. A whole audit may require multiple calls. No quality or speed ranking was measured.
+For dated input and output rates and links to independent comparisons, see [model references](https://github.com/jimenezbryan/scout-skill/blob/main/docs/benchmark-models.md). API rates apply to the provider's stated pricing tier. Cache discounts, long contexts, tools and repeated turns can affect billing. Check subscription limits separately.
 
 A practical default is to start with the least expensive model that meets your accuracy needs. For a one-person project, spend any extra review budget on checking the highest impact recommendation against the source. For a team, have a second reviewer try to disprove it.
 

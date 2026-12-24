@@ -56,7 +56,7 @@ class Publication(unittest.TestCase):
             rows = list(csv.DictReader(stream))
         for data, serialized in zip(record["rows"], rows):
             for k, value in data.items():
-                if k == "missing":
+                if k in ("missing", "case_outcomes"):
                     self.assertEqual(value, json.loads(serialized[k]))
                 else:
                     self.assertEqual("" if value is None else str(value), serialized[k])

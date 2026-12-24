@@ -72,6 +72,9 @@ def _row(raw, rates, size):
     if row["condition"] not in ("with", "without") or status not in STATUSES:
         raise ValueError("Unknown condition or status")
     row["status"] = status
+    row["case_outcomes"] = {_text(name): _text(result,
+        r"(?:Unavailable|Disputed|(?:Found|Missed|Partial|Alarm|Clear|Excluded)(?: \+ alarm)?(?: \+ new)?)")
+        for name, result in raw.get("case_outcomes", {}).items()}
     for key in ("model_id_source", "host_version", "primary_grader", "discoveries_by_case"):
         row[key] = _text(raw.get(key, "unavailable"))
     for key in ("calls", "lookups", "independently_checked", "disputed_reviews", "repeat_unresolved"):
@@ -129,6 +132,11 @@ def _report(data):
     rows = [_row(raw, data.get("rates", {}), len(cases)) for raw in data["rows"]]
     if not rows or len({_key(r) for r in rows}) != len(rows):
         raise ValueError("Expected distinct configuration and condition rows")
+    for r in rows:
+        if r["case_outcomes"] and (set(r["case_outcomes"]) != {c["id"] for c in cases}
+                or r["disputed_reviews"] != list(r["case_outcomes"].values()).count("Disputed")
+                or r["completed"] != len(cases) - list(r["case_outcomes"].values()).count("Unavailable")):
+            raise ValueError("Case outcome counts differ from first-pass results")
     excluded = sorted(map(_text, data.get("excluded_working", [])))
     if set(excluded) - {c["id"] for c in cases}:
         raise ValueError("Unrecognized working case")
@@ -253,6 +261,11 @@ def _summary(report):
                       _table(("Model", "Host", "Settings", "With Scout", "Without Scout", "Gain"),
                              [(*key, pair.get("with"), pair.get("without"), _delta(pair.get("gain")))
                               for key, pair in groups.items()])])
+        if not any(pair.get("gain") is not None for pair in groups.values()):
+            lines += ["", "No model had a confirmed score on both sides. "
+                      "The results cannot establish a gain from Scout."]
+        if sum("with" in pair for pair in groups.values()) < 2:
+            lines += ["", "Too few models qualified for a ranking with Scout."]
     else:
         lines.append("No confirmed quality scores are available.")
     lines += ["", f"[Full report]({PUBLIC}/{report['directory']}/report.md) · "
@@ -285,6 +298,11 @@ def _markdown(report):
               "Ranks compare model and host combinations within the same settings and condition. "
               "Figures are rounded to four decimals here. Host differences may affect the results. "
               "Ties share a rank. A rank needs a comparable peer."]
+    if any(r["case_outcomes"] for r in report["rows"]) and not any(
+            r["paired_delta"] is not None for r in report["rows"]):
+        lines += ["", "**No confirmed gain comparison.** No model received two confirmed scores. "
+                  "See the [first-pass results by task](#first-pass-results-by-task) for the "
+                  "individual decisions that could be verified."]
     section("Review status", ("Model", "Host", "Settings", "Scout", "Status", "Completed", "Unresolved"),
             (*CONFIG, "status", "completed", "unresolved"))
     section("Review and grading details", ("CLI version", "Model ID", "Primary grader",
@@ -303,6 +321,18 @@ def _markdown(report):
     if report["previous"]:
         lines += ["", f"Prior change compares points with the [previous release](../{report['previous']}/report.md) "
                   "under matching conditions."]
+    if any(r["case_outcomes"] for r in report["rows"]):
+        lines += ["", "## First-pass results by task", "",
+                  "Found and Missed describe the known issue. Clear means the reviewer correctly "
+                  "left a working path alone. Alarm means at least one false alarm. New identifies "
+                  "a verified discovery, and Excluded marks a case removed from the working-path "
+                  "count. Disputed hides the verdict. These individual results carry no ranking."]
+        for condition, title in (("with", "With Scout"), ("without", "Without Scout")):
+            subset = [(i, r) for i, r in enumerate(report["rows"], 1) if r["condition"] == condition]
+            lines += ["", "### " + title, "",
+                      _table(["Case", *[str(i) + " · " + r["model"] for i, r in subset]],
+                             [[c["id"], *[r["case_outcomes"].get(c["id"], "Unavailable")
+                                         for _, r in subset]] for c in report["cases"]])]
     section("Scoring", ("Precision", "Coverage", "Accuracy + coverage / 60", "Evidence / 15",
                         "Priority / 10", "Fixes / 15"),
             ("precision", "coverage", "accuracy", "evidence", "priority", "actionable"))
@@ -373,7 +403,8 @@ def _write(path, report):
         writer = csv.DictWriter(out, [*shared, *report["rows"][0]], lineterminator="\n")
         writer.writeheader()
         for row in report["rows"]:
-            writer.writerow({**shared, **row, "missing": json.dumps(row["missing"])})
+            writer.writerow({**shared, **row, "missing": json.dumps(row["missing"]),
+                             "case_outcomes": json.dumps(row["case_outcomes"])})
 
 
 def _version(report):

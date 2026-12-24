@@ -4,6 +4,8 @@ Compare a model's quality **with and without Scout** on the same focused workflo
 
 These examples explain the arithmetic. Only versioned reports contain measured results. See [models and external references](benchmark-models.md) for candidate IDs, sources and price dates. External leaderboards supply context only.
 
+[First release findings](../benchmarks/results/v1.0.0/notes.md) · [Release history](../benchmarks/results/history.md)
+
 ## What each model sees
 
 Each model gets eight fictional workflows and four small public projects at fixed revisions. The fictional pairs cover friction, existing functionality, permissions and recovery. Each pair includes a working path. The public projects are ttok, clipboard.js, python-slugify and p-timeout.
@@ -49,7 +51,7 @@ A grading disagreement withholds the affected score, dependent differences and r
 
 ## Reading the files
 
-Each release folder contains `report.md`, `results.csv`, `results.json` and a `readme.md` summary. The CSV has one row per model, host, settings and condition. JSON includes the case revisions. Missing numbers are blank in CSV and null in JSON. The `missing` object identifies each reason. CSV encodes that object as JSON. A reported zero is a measured value.
+Each release folder contains `report.md`, `results.csv`, `results.json` and a `readme.md` summary. The CSV has one row per model, host, settings and condition. JSON includes the case revisions. Missing numbers are blank in CSV and null in JSON. The `missing` object identifies each reason. CSV encodes that object and the per-case decisions (`case_outcomes`) as JSON. The two case tables in Markdown show the same first-pass decisions. A disputed result stays hidden even if the dispute affects a single checklist point. No score is calculated on a convenient subset. A reported zero is a measured value.
 
 - **Gain** requires two confirmed first passes on identical cases under the same model, host and settings. The pair counts show how many first-pass cases entered that comparison.
 - **Prior change** uses the latest report of the preceding release. The model, host, settings, condition, benchmark, case revisions, comparison fingerprint and grading models must match. A replacement model starts a new baseline. Other unchanged models remain eligible.

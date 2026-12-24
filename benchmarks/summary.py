@@ -1,10 +1,46 @@
 """Aggregate private checkpoints into the release writer's restricted schema."""
 
+import ast
 from datetime import datetime, timezone
 
 from . import grading
 from .protocol import MODELS, ROOT, SUITE, fingerprint, host
 from .session import identity, load, tasks, total
+
+
+def method_key():
+    """Compare rules across releases independently of the candidate roster.
+
+    Local recovery uses the stricter full file hashes. Versions, conditions and
+    graders are checked separately for each historical comparison.
+    """
+    chunks = []
+    for filename in ("engine.py", "protocol.py", "grading.py"):
+        tree = ast.parse((ROOT / "benchmarks" / filename).read_text(encoding="utf-8"))
+        tree.body = [node for node in tree.body if not (
+            isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id in {"CODEX", "CLAUDE", "MODELS", "PILOT"})]
+        chunks.append(ast.dump(tree))
+    return fingerprint(chunks)
+
+
+def outcome(case, grade, excluded):
+    """Case-level descriptive outcome. Never expose an unverified claim."""
+    if not grade:
+        return "Unavailable"
+    if grade["status"] != "confirmed":
+        return "Disputed"
+    claims = grade["claims"]
+    known = sum(c["known_id"] is not None for c in claims)
+    if case["known"]:
+        result = "Found" if known == len(case["known"]) else "Partial" if known else "Missed"
+    else:
+        result = "Excluded" if case["id"] in excluded else "Clear"
+    if any(c["verdict"] == "false_alarm" for c in claims):
+        result = "Alarm" if result in ("Clear", "Excluded") else result + " + alarm"
+    if any(c["verdict"] == "verified" and c["known_id"] is None for c in claims):
+        result += " + new"
+    return result
 
 
 def usage(records):
@@ -14,7 +50,7 @@ def usage(records):
 
 def collect(session, cases, models=MODELS):
     versions = load(session.jobs / "hosts.json", {})
-    rules = load(session.jobs / "rules.json", {}).get("rules")
+    rules = method_key()
     entries = list(tasks(cases, models))
     saved = {identity(j): session.read(j) for j in entries}
 
@@ -32,6 +68,7 @@ def collect(session, cases, models=MODELS):
             first = [j for j in entries if j[0] == model and j[2] == side and not j[3]]
             pairs = [(j[1], grade(j)) for j in first]
             row = grading.score(pairs, exclude_clean=clean_exclusions)
+            row["case_outcomes"] = {c["id"]: outcome(c, g, clean_exclusions) for c, g in pairs}
             completed = sum("review" in record(j) for j in first)
             blocked = [record(j).get("blocked", {}).get("kind") for j in first]
             if not completed and any(k in ("unavailable", "auth") for k in blocked):

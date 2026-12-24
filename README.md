@@ -4,7 +4,7 @@
 
 Scout is an open-source [Agent Skill](https://agentskills.io/specification) from VirtualSync. It gives your coding agent a repeatable way to read a repository, trace a person's workflow, and rank improvements by value, difficulty and evidence.
 
-[Install](#install) · [Example PDF](examples/scout-example.pdf) · [Usage guide](docs/usage.md) · [Model comparison](skills/scout/references/models.md) · [Evidence rules](skills/scout/references/evidence.md) · [Limitations](docs/limitations.md)
+[Install](#install) · [Example PDF](examples/scout-example.pdf) · [Usage guide](docs/usage.md) · [Model comparison](skills/scout/references/models.md) · [Benchmarks](#release-benchmarks) · [Evidence rules](skills/scout/references/evidence.md) · [Limitations](docs/limitations.md)
 
 > **Example**
 > A librarian opens a member, clicks **New loan**, then has to type the member number again. Scout follows the link and the form, identifies where the selection gets lost and proposes a fix that preserves direct entry.
@@ -79,9 +79,35 @@ Every ranked recommendation cites concrete files and lines. Scout labels source-
 
 - [Examples and practical prompts](docs/usage.md)
 - [Source of truth and scoring](skills/scout/references/evidence.md)
-- [Model choices, costs and comparison protocol](skills/scout/references/models.md)
+- [Model selection](skills/scout/references/models.md) and [dated API rates](docs/benchmark-models.md)
 - [JSON format and helper commands](skills/scout/references/report.md)
 - [Privacy, limitations and troubleshooting](docs/limitations.md)
 - [Review quality and contributing](CONTRIBUTING.md)
+
+## Release benchmarks
+
+Does Scout help a model find real workflow problems? We give each model the same 12 tasks twice, once with Scout and once without it. A review earns credit for finding real issues, citing the right evidence, setting priorities and suggesting fixes that someone can test. Separate repeat runs check consistency on four tasks.
+
+[How we score reviews](docs/benchmarks.md) · [Models and independent references](docs/benchmark-models.md)
+
+[What we learned from v1.0.0](benchmarks/results/v1.0.0/notes.md) · [Download CSV](https://raw.githubusercontent.com/jimenezbryan/scout-skill/main/benchmarks/results/v1.0.0/results.csv) · [JSON](benchmarks/results/v1.0.0/results.json)
+
+<!-- benchmark-summary -->
+### Scout v1.0.0 · benchmark 1.0.0 · report 1
+
+144 first-pass reviews across 12 cases. Graders flagged 51 reviews for unresolved differences. Only fully confirmed scores qualify for ranking.
+
+Confirmed quality scores out of 100. Gain is measured in points.
+
+| Model | Host | Settings | With Scout | Without Scout | Gain |
+| --- | --- | --- | --- | --- | --- |
+| gpt-6-luna | Codex | focused-v1 | 78.5714 |  |  |
+
+No model had a confirmed score on both sides. The results cannot establish a gain from Scout.
+
+Too few models qualified for a ranking with Scout.
+
+[Full report](https://github.com/jimenezbryan/scout-skill/blob/main/benchmarks/results/v1.0.0/report.md) · [History and corrections](https://github.com/jimenezbryan/scout-skill/blob/main/benchmarks/results/history.md)
+<!-- /benchmark-summary -->
 
 **License** · [MIT](LICENSE). Fork, adapt and redistribute with the license notice. Contributions should use fictional or public examples only.

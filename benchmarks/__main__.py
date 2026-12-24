@@ -58,7 +58,9 @@ def report_state(session, jobs):
 def batches(session, jobs, wait, size=4):
     """Small batches with one active request per host. Requeue only unfinished work."""
     pending = [j for j in jobs if not session.read(j).get("grade")]
-    tries = Counter()
+    # A few isolated formatting errors across a long run do not indicate a
+    # broken adapter. Stop only for consecutive failures across distinct jobs.
+    failures = []
     while pending:
         retry = []
         with ThreadPoolExecutor(max_workers=size) as pool:
@@ -68,9 +70,15 @@ def batches(session, jobs, wait, size=4):
                     if outcome == "quota":
                         retry.append(job)
                     elif outcome in ("transient", "invalid"):
-                        tries[identity(job)] += 1
-                        if tries[identity(job)] < 3:
+                        failures.append(identity(job))
+                        saved = session.read(job)
+                        attempts = sum(e["kind"] in ("transient", "invalid") and
+                                       e["stage"] == saved["blocked"]["stage"]
+                                       for e in saved["errors"])
+                        if attempts < 3:
                             retry.append(job)
+                    else:
+                        failures.clear()
                 counts = Counter(r.get("grade", {}).get("status",
                                  r.get("blocked", {}).get("kind", "pending"))
                                  for r in (session.read(j) for j in batch))
@@ -78,7 +86,7 @@ def batches(session, jobs, wait, size=4):
                 if any(session.read(j).get("grade", {}).get(k) for j in batch
                        for k in ("privacy", "unauthorized")):
                     raise ValueError("Safety flag. Inspect the private checkpoints.")
-                if sum(tries.values()) >= 6 and len(tries) >= 4:
+                if len(failures) >= 6 and len(set(failures)) >= 4:
                     raise ValueError("Repeated invalid responses. Check the adapter before continuing.")
                 if len([v for v in session.limits.values() if v["until"] > time.time()]) >= 2:
                     retry.extend(pending[offset+size:])
