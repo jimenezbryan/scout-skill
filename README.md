@@ -4,12 +4,23 @@
 
 Scout is an open-source [Agent Skill](https://agentskills.io/specification) from VirtualSync. It gives your coding agent a repeatable way to read a repository, trace a person's workflow, and rank improvements by value, difficulty and evidence.
 
-[Install](#install) · [Example PDF](examples/scout-example.pdf) · [Usage guide](docs/usage.md) · [Model comparison](skills/scout/references/models.md) · [Benchmarks](#release-benchmarks) · [Evidence rules](skills/scout/references/evidence.md) · [Limitations](docs/limitations.md)
+[Start here](#start-here) · [Install](#install) · [Example PDF](examples/scout-example.pdf) · [Usage guide](docs/usage.md) · [Model comparison](skills/scout/references/models.md) · [Benchmarks](#release-benchmarks) · [Evidence rules](skills/scout/references/evidence.md) · [Limitations](docs/limitations.md)
 
 > **Example**
 > A librarian opens a member, clicks **New loan**, then has to type the member number again. Scout follows the link and the form, identifies where the selection gets lost and proposes a fix that preserves direct entry.
 
 ![Scout report showing the Borrow Desk workflow, its priority, value, effort and acceptance check](examples/scout-preview.png)
+
+## Start here
+
+| What you want to do | What you need | What you get |
+| --- | --- | --- |
+| See a finished review | A PDF viewer | A sample report with findings and a proposed plan |
+| Render the included example | The Scout checkout and Python 3.9+ | An HTML report and files you can reuse |
+| Review your own project | A coding agent with access to the project files | A ranked list of recommendations with source citations |
+| Save a report from your review | Your agent, Python 3.9+, and a private output folder outside the project | HTML, JSON findings, and a draft plan |
+
+[Open the example PDF](examples/scout-example.pdf) · [Run the local example](#try-it-in-a-minute) · [Review your own project](#ask-for-a-review)
 
 ## Install
 
@@ -36,18 +47,31 @@ mkdir -p "$HOME/.claude/skills"
 test ! -e "$HOME/.claude/skills/scout" && test ! -L "$HOME/.claude/skills/scout" && cp -R skills/scout "$HOME/.claude/skills/scout"
 ```
 
-Open a fresh session in the project you want to review. In Orca, use the invocation for the selected provider. For Windows, manual installation or an agent without native skill discovery, see [installation options](docs/usage.md#installation-options).
+Open a fresh session in the project you want to review.
+
+| Host | Invoke Scout in chat |
+| --- | --- |
+| Codex | `$scout quick` |
+| Claude Code | `/scout quick` |
+| Orca | Use the invocation for the coding agent running in the workspace |
+| Other file-capable agents | Ask the agent to follow `skills/scout/SKILL.md` from your Scout checkout |
+
+For Windows, manual installation, or troubleshooting discovery, see [installation options](docs/usage.md#installation-options).
 
 ## Ask for a review
 
+Start with one person and one task. For the example above, open the Borrow Desk example folder as your project. Use the same pattern in your own checkout, with the role and task you care about.
+
 ```text
 $scout quick
-Review the daily work of a first-time operator in this checkout.
+Follow a librarian from opening a member record to starting a new loan.
 Give me up to five improvements, with evidence and one test per fix.
 Use plain language. Keep the review read-only.
 ```
 
-In Claude Code, start with `/scout quick`. You can also ask the agent to follow [SKILL.md](skills/scout/SKILL.md) by path. The words after the skill name describe the request to the agent. They are not shell commands.
+Paste the prompt into your agent's chat. In Claude Code, use `/scout quick` on the first line. For Borrow Desk, look for the missing member number when the librarian opens **New loan** from a member record. Open one citation yourself and confirm it supports the finding. A good acceptance check covers both entry points. Starting from a member should carry the number into the form. Opening the loan desk directly should leave the field blank.
+
+For a shareable report, ask the agent to save its findings in a private output folder outside the project and run Scout's checker and renderer. [More prompts and report instructions](docs/usage.md)
 
 | Need | Mode |
 | --- | --- |
@@ -75,7 +99,9 @@ The agent performs the analysis. The helper inventories Git paths, checks source
 
 ## What can I trust?
 
-Every ranked recommendation cites concrete files and lines. Scout labels source-backed findings, reproduced behavior and hypotheses separately. The checker verifies paths and line ranges. A human still needs to assess the meaning of the evidence. A repository alone cannot establish deployment, real usage or financial impact.
+The checker validates report structure and local citation ranges. To verify a recommendation, follow the cited path from the user's starting point to the result. Check whether an existing route already handles the task. Treat any claim about production behavior as unverified until someone checks it in the relevant environment.
+
+Scout distinguishes findings supported by source code, behavior observed during a check, and hypotheses. Usage frequency and financial impact need evidence beyond the repository.
 
 - [Examples and practical prompts](docs/usage.md)
 - [Source of truth and scoring](skills/scout/references/evidence.md)
